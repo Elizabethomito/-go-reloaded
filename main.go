@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
-    "strconv"
+	"strconv"
 )
 
 func main() {
@@ -16,47 +16,33 @@ func main() {
 	sampleFile := os.Args[1]
 	resultFile := os.Args[2]
 
-	// Read the sample file
 	data, err := os.ReadFile(sampleFile)
 	if err != nil {
 		fmt.Println("Error reading file:", err)
 		return
 	}
 
-	// Convert file data to text
 	text := string(data)
-	// Apply (up) rule
-	text = applyUp(text)
-    // Apply (low) rule
-    text = applyLow(text)
-    // Apply (cap) rule
-    text = applyCap(text)
-    // Apply (hex) rule
-    text = applyHex(text)
-    // Apply (bin) rule
-    text = applyBin(text)
-
-	text = applyUpN(text)
-
-	text = applyLowN(text)
-
-	text = applyCapN(text)
-
-	text = formartPanctuation(text)
-
+	text = Toupper(text)
+	text = Tolower(text)
+	text = Tocap(text)
+	text = Hexadecimal(text)
+	text = Binary(text)
+	text = TolowerN(text)
+	text = ToupperN(text)
+	text = TitleN(text)
+	text = Punctuation(text)
 	text = applyAtoAn(text)
 
-	// Write to result file
 	err = os.WriteFile(resultFile, []byte(text), 0644)
 	if err != nil {
 		fmt.Println("Error writing file:", err)
 		return
 	}
 
-	fmt.Println("Text successfully written to result file.")
+	fmt.Println("Done")
 }
-
-func applyUp(text string) string {
+func Toupper(text string) string {
 	words := strings.Fields(text)
 
 	for i := 0; i < len(words); i++ {
@@ -66,193 +52,146 @@ func applyUp(text string) string {
 			i--
 		}
 	}
-
 	return strings.Join(words, " ")
 }
-
-func applyLow(text string) string {
+func Tolower( text string) string{
 	words := strings.Fields(text)
-
-	for i := 0; i < len(words); i++ {
-		if words[i] == "(low)" && i > 0 {
-			words[i-1] = strings.ToLower(words[i-1])
-			words = append(words[:i], words[i+1:]...)
-			i-- // adjust index after removal
+	for i := 1; i < len(words); i++{
+		if words[i] == "(low)" {
+			words [i-1] = strings.ToLower(words[i-1])
+			words[i]=""
+		}
+	}	
+	return strings.Join(words, " ")
+}
+func Tocap(text string) string {
+	words := strings.Fields(text)
+	for i := 1; i < len(words); i++{
+		if words[i] == "(cap)" {
+			words [i-1] = strings.Title(words[i-1])
+			words[i]=""
 		}
 	}
-
 	return strings.Join(words, " ")
 }
-
-func applyCap(text string) string {
+func Hexadecimal(text string) string {
 	words := strings.Fields(text)
-
-	for i := 0; i < len(words); i++ {
-		if words[i] == "(cap)" && i > 0 {
-			// Capitalize all words before it
-			for j := i - 1; j >= 0; j-- {
-				words[j] = strings.Title(words[j])
-			}
-			// Remove the (cap) marker
-			words = append(words[:i], words[i+1:]...)
-			i--
-		}
-	}
-
-	return strings.Join(words, " ")
-}
-
-func applyHex(text string) string {
-	words := strings.Fields(text)
-
-	for i := 0; i < len(words); i++ {
-		if words[i] == "(hex)" && i > 0 {
-			hexStr := words[i-1]
-			// Convert hex to decimal
-			num, err := strconv.ParseInt(hexStr, 16, 64)
+	for i := 1; i <len(words); i++ {
+		if words[i] == "(hex)"{
+			decimal, err := strconv.ParseInt(words[i-1], 16, 64)
 			if err == nil {
-				words[i-1] = fmt.Sprintf("%d", num)
+				words [i-1] = strconv.FormatInt(decimal, 10)
 			}
-			// Remove the (hex) marker
-			words = append(words[:i], words[i+1:]...)
-			i--
+			words[i] = ""
 		}
 	}
-
 	return strings.Join(words, " ")
 }
-
-func applyBin(text string) string {
+func Binary (text string) string {
+	words := strings.Fields(text)
+	for i:=1; i < len(words); i++ {
+		if words[i] == "(bin)"{
+			decimal, err := strconv.ParseInt(words[i-1], 2, 64)
+			if err == nil{
+				words[i-1]= strconv.FormatInt(decimal, 10)
+			}
+			words[i] = ""
+		}
+	}
+	return strings.Join(words, " ")
+}
+func TolowerN(text string) string {
 	words := strings.Fields(text)
 
 	for i := 0; i < len(words); i++ {
-		if words[i] == "(bin)" && i > 0 {
-			binStr := words[i-1]
+		// detect "(low,"
+		if words[i] == "(low," && i+1 < len(words) {
 
-			// Convert binary to decimal
-			num, err := strconv.ParseInt(binStr, 2, 64)
-			if err == nil {
-				words[i-1] = fmt.Sprintf("%d", num)
-			}
-
-			// Remove the (bin) marker
-			words = append(words[:i], words[i+1:]...)
-			i--
-		}
-	}
-
-	return strings.Join(words, " ")
-}
-
-func applyUpN(text string) string {
-	words := strings.Fields(text)
-
-	for i := 0; i < len(words); i++ {
-		if strings.HasPrefix(words[i], "(up,") && strings.HasSuffix(words[i], ")") && i > 0 {
-			numStr := strings.TrimSuffix(strings.TrimPrefix(words[i], "(up,"), ")")
-
-			n, err := strconv.Atoi(numStr)
+			// read number from next word "2)"
+			nStr := strings.TrimRight(words[i+1], ")")
+			num, err := strconv.Atoi(nStr)
 			if err != nil {
-				continue 
+				continue
 			}
 
-			for j := i - 1; j >= 0 && n > 0; j-- {
-				words[j] = strings.ToUpper(words[j])
-				n--
+			// lowercase previous N words
+			for j := 1; j <= num && i-j >= 0; j++ {
+				words[i-j] = strings.ToLower(words[i-j])
 			}
 
-			words = append(words[:i], words[i+1:]...)
-			i--
+			// remove "(low," and "2)"
+			words[i] = ""
+			words[i+1] = ""
 		}
 	}
 
 	return strings.Join(words, " ")
 }
-
-func applyLowN(text string) string {
+func ToupperN(text string) string {
 	words := strings.Fields(text)
-
 	for i := 0; i < len(words); i++ {
-		if strings.HasPrefix(words[i], "(low,") && strings.HasSuffix(words[i], ")") && i > 0 {
-			numStr := strings.TrimSuffix(strings.TrimPrefix(words[i], "(low,"), ")")
-
-			n, err := strconv.Atoi(numStr)
+		if words[i] == "(up," && i+1 < len(words) {
+			nStr := strings.TrimRight(words[i+1], ")")
+			num, err := strconv.Atoi(nStr)
 			if err != nil {
-				continue 
+				continue
 			}
-
-			for j := i - 1; j >= 0 && n > 0; j-- {
-				words[j] = strings.ToLower(words[j])
-				n--
+			for j := 1; j <= num && i-j >= 0; j++ {
+				words[i-j] = strings.ToUpper(words[i-j])
 			}
-
-			words = append(words[:i], words[i+1:]...)
-			i--
+			words[i] = ""
+			words [i+1] = ""
 		}
 	}
-
 	return strings.Join(words, " ")
 }
-
-func applyCapN(text string) string {
+func TitleN(text string) string {
 	words := strings.Fields(text)
-
-	for i := 0; i < len(words); i++ {
-		if strings.HasPrefix(words[i], "(cap,") && strings.HasSuffix(words[i], ")") && i > 0 {
-			numStr := strings.TrimSuffix(strings.TrimPrefix(words[i], "(cap,"), ")")
-
-			n, err := strconv.Atoi(numStr)
+	for i := 0; i < len(words);i++ {
+		if words[i] == "(cap," && i+1 < len(words) {
+			nStr := strings.TrimRight(words[i+1], ")")
+			num, err := strconv.Atoi(nStr)
 			if err != nil {
-				continue 
+				continue
 			}
-
-			for j := i - 1; j >= 0 && n > 0; j-- {
-				words[j] = strings.Title(words[j])
-				n--
+			for j := 1; j <= num && i-j >= 0; j++ {
+				words[i-j] = strings.Title(words[i-j])
 			}
-
-			words = append(words[:i], words[i+1:]...)
-			i--
+			words[i] = ""
+			words[i+1] = ""
 		}
 	}
-
 	return strings.Join(words, " ")
 }
+func Punctuation(text string) string {
+		text = strings.ReplaceAll(text, " .", ".")
+		text = strings.ReplaceAll(text, " ,", ", ")
+		text = strings.ReplaceAll(text, " ;", ";")
+		text = strings.ReplaceAll(text, " :", ": ")
+		text = strings.ReplaceAll(text, "  :", ": ")
+		text = strings.ReplaceAll(text, " ?", "?")
+		text = strings.ReplaceAll(text, " !", "!")
+		text = strings.ReplaceAll(text, " '", "'")
+		text = strings.ReplaceAll(text, " '", " '")
 
-func formartPanctuation(text string) string {
-	words := strings.Fields(text)
+		text = strings.ReplaceAll(text, ", ", ", ")
+		text = strings.ReplaceAll(text, ". ", ". ")
+		text = strings.ReplaceAll(text, "? ", "?")
+		text = strings.ReplaceAll(text, ": ", ":")
+		text = strings.ReplaceAll(text, "; ", "; ")
+		text = strings.ReplaceAll(text, "! ", "! ")
 
-	for i := 0; i < len(words); i++ {
-		word := words[i]
+		text = strings.ReplaceAll(text, ". . .", "...")
+		text = strings.ReplaceAll(text, "! !", "!!")
+		text = strings.ReplaceAll(text, "! ?", "!?")
 
-		if word == "'" && i+2 < len(words) && words[i+2] == "'" {
-			words[i] = "'" + words[i+1] + "'"
-			words = append(words[:i+1], words[i+3:]...)
-			i--
-			continue
-		}
+		text = strings.ReplaceAll(text, "' ", "'")
+		text = strings.ReplaceAll(text, ", ", ",")
+		text = strings.ReplaceAll(text, " ,", ", ")
 
-		if word == "." || word == "," || word == "!" || word == "?" || word == ":" || word == ";" {
-			if i > 0 {
-				words[i-1] = words[i-1] + word
-
-				words = append(words[:i], words[i+1:]...)
-				i--
-			}
-		}
-
-		if word == "..." || word == "!?" || word == "!!" {
-			if i > 0 {
-				words[i-1] = words[i-1] + word
-				words = append(words[:i], words[i+1:]...)
-				i--
-			
-			}
-		}		
+		text = strings.Join(strings.Fields(text), " ")
+		return text
 	}
-
-	return strings.Join(words, " ")
-}
 
 func applyAtoAn(text string) string {
 	words := strings.Fields(text)
