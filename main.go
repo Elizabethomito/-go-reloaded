@@ -187,7 +187,12 @@ func Punctuation(text string) string {
 		text = strings.ReplaceAll(text, ". '", ".'")
 
 		text = strings.ReplaceAll(text, "' ", "'")
+<<<<<<< HEAD
 	
+=======
+		text = strings.ReplaceAll(text, ", ", ",")
+
+>>>>>>> e82ad5c04277db1315925c3d4ab023793f55ee95
 		text = strings.Join(strings.Fields(text), " ")
 		return text
 }
