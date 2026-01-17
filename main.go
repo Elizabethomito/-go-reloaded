@@ -9,14 +9,14 @@ import (
 
 func main() {
 	if len(os.Args) != 3 {
-		fmt.Println("Usage: go run . <sample-file> <result-file>")
+		fmt.Println("Usage: go run . <input-file> <output-file>")
 		return
 	}
 
-	sampleFile := os.Args[1]
-	resultFile := os.Args[2]
+	inputFile := os.Args[1]
+	outputFile := os.Args[2]
 
-	data, err := os.ReadFile(sampleFile)
+	data, err := os.ReadFile(inputFile)
 	if err != nil {
 		fmt.Println("Error reading file:", err)
 		return
@@ -32,9 +32,9 @@ func main() {
 	text = ToupperN(text)
 	text = TitleN(text)
 	text = Punctuation(text)
-	text = applyAtoAn(text)
+	text = FixAtoAn(text)
 
-	err = os.WriteFile(resultFile, []byte(text), 0644)
+	err = os.WriteFile(outputFile, []byte(text), 0644)
 	if err != nil {
 		fmt.Println("Error writing file:", err)
 		return
@@ -94,6 +94,7 @@ func Binary (text string) string {
 			decimal, err := strconv.ParseInt(words[i-1], 2, 64)
 			if err == nil{
 				words[i-1]= strconv.FormatInt(decimal, 10)
+
 			}
 			words[i] = ""
 		}
@@ -164,58 +165,33 @@ func TitleN(text string) string {
 	return strings.Join(words, " ")
 }
 func Punctuation(text string) string {
-		text = strings.ReplaceAll(text, " .", ". ")
-		text = strings.ReplaceAll(text, ". ", ". ")
-		text = strings.ReplaceAll(text, " . ", ". ")
-		text = strings.ReplaceAll(text, ". ", ".")
 		text = strings.ReplaceAll(text, " .", ".")
-
-
-		text = strings.ReplaceAll(text, " ,", ", ")
-		text = strings.ReplaceAll(text, ", ", ", ")
-		text = strings.ReplaceAll(text, " , ", ", ")
-		text = strings.ReplaceAll(text, ", ", ",")
 		text = strings.ReplaceAll(text, " ,", ",")
-
-		text = strings.ReplaceAll(text, " ;", "; ")
-		text = strings.ReplaceAll(text, "; ", "; ")
-		text = strings.ReplaceAll(text, " ; ", "; ")
-		text = strings.ReplaceAll(text, "; ", ";")
 		text = strings.ReplaceAll(text, " ;", ";")
-
-		text = strings.ReplaceAll(text, " :", ": ")
-		text = strings.ReplaceAll(text, ": ", ": ")
-		text = strings.ReplaceAll(text, " : ", ": ")
-		text = strings.ReplaceAll(text, ": ", ":")
-		text = strings.ReplaceAll(text, " :", ":")
-
-		text = strings.ReplaceAll(text, " ?", "? ")
-		text = strings.ReplaceAll(text, "? ", "? ")
-		text = strings.ReplaceAll(text, " ? ", "? ")
-		text = strings.ReplaceAll(text, "? ", "?")
 		text = strings.ReplaceAll(text, " ?", "?")
-
-		text = strings.ReplaceAll(text, " !", "! ")
-		text = strings.ReplaceAll(text, "! ", "! ")
-		text = strings.ReplaceAll(text, " ! ", "! ")
-		text = strings.ReplaceAll(text, "! ", "!")
 		text = strings.ReplaceAll(text, " !", "!")
+
+		text = strings.ReplaceAll(text, " : ", ": ")
+		text = strings.ReplaceAll(text, " :", ": ")
+
+		text = strings.ReplaceAll(text, ",", ", ")
+		text = strings.ReplaceAll(text, ". ", ". ")
+		text = strings.ReplaceAll(text, "? ", "?")
+		text = strings.ReplaceAll(text, " : ", ":")
+		text = strings.ReplaceAll(text, "; ", "; ")
+		text = strings.ReplaceAll(text, "! ", "!")
 
 		text = strings.ReplaceAll(text, ". . .", "...")
 		text = strings.ReplaceAll(text, "! !", "!!")
 		text = strings.ReplaceAll(text, "! ?", "!?")
+		text = strings.ReplaceAll(text, ". '", ".'")
 
-		text = strings.ReplaceAll(text, " '", "' ")
-		text = strings.ReplaceAll(text, "' ", "' ")
-		text = strings.ReplaceAll(text, " ' ", "' ")
 		text = strings.ReplaceAll(text, "' ", "'")
-		text = strings.ReplaceAll(text, " '", "'")
 	
 		text = strings.Join(strings.Fields(text), " ")
 		return text
-	}
-
-func applyAtoAn(text string) string {
+}
+func FixAtoAn(text string) string {
 	words := strings.Fields(text)
 
 	for i := 0; i < len(words)-1; i++ {
@@ -239,3 +215,4 @@ func applyAtoAn(text string) string {
 	}
 	return strings.Join(words, " ")
 }
+
